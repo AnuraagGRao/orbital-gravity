@@ -8,6 +8,7 @@ import {
   type TrajectoryResult 
 } from "./physics";
 import { celestialSound } from "./sound";
+import { getPixelShip, getPixelRelic, getPixelBeacon } from "./pixelSprites";
 import { generateOdysseySector } from "./levels";
 
 export class OrbitalEngine {
@@ -814,23 +815,14 @@ export class OrbitalEngine {
     const { ctx } = this;
     const time = performance.now() * 0.003;
     const floatY = Math.sin(time) * 4;
+    const sprite = getPixelRelic();
 
     ctx.save();
+    ctx.imageSmoothingEnabled = false;
     ctx.translate(r.x, r.y + floatY);
-    ctx.rotate(time * 0.8);
-
-    // Glowing diamond
-    ctx.fillStyle = "#38bdf8";
-    ctx.shadowColor = "#38bdf8";
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.moveTo(0, -r.radius);
-    ctx.lineTo(r.radius, 0);
-    ctx.lineTo(0, r.radius);
-    ctx.lineTo(-r.radius, 0);
-    ctx.closePath();
-    ctx.fill();
-
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 10;
+    ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
     ctx.restore();
   }
 
@@ -838,6 +830,7 @@ export class OrbitalEngine {
     const { ctx } = this;
     const time = performance.now() * 0.003;
     const pulseR = t.captureRadius + Math.sin(time * 2) * 4;
+    const sprite = getPixelBeacon();
 
     // Glowing landing zone
     ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
@@ -848,19 +841,17 @@ export class OrbitalEngine {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Beacon Core
-    ctx.fillStyle = "#22c55e";
-    ctx.shadowColor = "#4ade80";
-    ctx.shadowBlur = 18;
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 14;
+    ctx.drawImage(sprite, t.x - sprite.width / 2, t.y - sprite.height / 2);
+    ctx.restore();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 11px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#ecfeff";
+    ctx.font = "bold 10px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
-    ctx.fillText("BEACON", t.x, t.y + 4);
+    ctx.fillText("BEACON", t.x, t.y + sprite.height / 2 + 12);
   }
 
   private renderTrajectoryPreview(traj: TrajectoryResult) {
@@ -1031,18 +1022,18 @@ export class OrbitalEngine {
       }
     }
 
-    // Satellite Probe body
-    ctx.fillStyle = "#ffffff";
+    // Pixel-art Spacecraft Probe
+    const sprite = getPixelShip();
+    const angle = Math.atan2(this.probe.vy, this.probe.vx);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(this.probe.x, this.probe.y);
+    if (Math.hypot(this.probe.vx, this.probe.vy) > 5) {
+      ctx.rotate(angle);
+    }
     ctx.shadowColor = "#38bdf8";
     ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.arc(this.probe.x, this.probe.y, this.probe.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Solar panels
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(this.probe.x - 14, this.probe.y - 2, 6, 4);
-    ctx.fillRect(this.probe.x + 8, this.probe.y - 2, 6, 4);
+    ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+    ctx.restore();
   }
 }
