@@ -28,6 +28,7 @@ function makePixelCanvas(grid: string[], palette: Record<string, string>, scale 
 let cachedShip: HTMLCanvasElement | null = null;
 let cachedRelic: HTMLCanvasElement | null = null;
 let cachedBeacon: HTMLCanvasElement | null = null;
+let cachedThruster: HTMLCanvasElement | null = null;
 
 /** 16x14 pixel-art spacecraft pointing right (+X) */
 export function getPixelShip(): HTMLCanvasElement {
@@ -90,6 +91,30 @@ export function getPixelRelic(): HTMLCanvasElement {
     2
   );
   return cachedRelic;
+}
+
+/** 16x12 pixel-art RCS exhaust plume (points left, drawn behind the ship). */
+export function getPixelThruster(): HTMLCanvasElement {
+  if (cachedThruster) return cachedThruster;
+
+  const grid = [
+    "........",
+    "....oooo",
+    "..oYWWYo",
+    ".oYWWWWo",
+    "..oYYoo.",
+    "........",
+  ];
+  cachedThruster = makePixelCanvas(
+    grid,
+    {
+      o: "#0c4a6e",
+      Y: "#fbbf24",
+      W: "#fef9c3",
+    },
+    2
+  );
+  return cachedThruster;
 }
 
 /** 16x16 pixel-art hyper-beacon */

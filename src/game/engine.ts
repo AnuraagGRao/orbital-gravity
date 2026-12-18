@@ -8,7 +8,7 @@ import {
   type TrajectoryResult 
 } from "./physics";
 import { celestialSound } from "./sound";
-import { getPixelShip, getPixelRelic, getPixelBeacon } from "./pixelSprites";
+import { getPixelShip, getPixelRelic, getPixelBeacon, getPixelThruster } from "./pixelSprites";
 import { generateOdysseySector } from "./levels";
 
 export class OrbitalEngine {
@@ -28,6 +28,7 @@ export class OrbitalEngine {
   private isAiming: boolean = false;
   private aimCurrentPos: Vector2D = { x: 0, y: 0 };
   private timeWarp: number = 1; // 1x, 2x, 4x
+  private rcsBurnTimer: number = 0;
 
   // Loop & Lifecycle
   private animId: number = 0;
@@ -108,6 +109,7 @@ export class OrbitalEngine {
     };
     this.trajectoryPreview = null;
     this.isAiming = false;
+    this.rcsBurnTimer = 0;
     this.currentLevel.relics.forEach((r) => (r.collected = false));
   }
 
@@ -121,6 +123,7 @@ export class OrbitalEngine {
     const impulse = 18;
     const fuelCost = 6;
     this.probe.fuel = Math.max(0, this.probe.fuel - fuelCost);
+    this.rcsBurnTimer = 0.24;
     celestialSound.playThruster();
 
     let ex = 0;
@@ -480,6 +483,9 @@ export class OrbitalEngine {
         return;
       }
     }
+
+    // Decay RCS exhaust flame timer
+    if (this.rcsBurnTimer > 0) this.rcsBurnTimer = Math.max(0, this.rcsBurnTimer - delta);
 
     // Update Particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -1030,6 +1036,15 @@ export class OrbitalEngine {
     ctx.translate(this.probe.x, this.probe.y);
     if (Math.hypot(this.probe.vx, this.probe.vy) > 5) {
       ctx.rotate(angle);
+    }
+    if (this.rcsBurnTimer > 0) {
+      const flame = getPixelThruster();
+      const flicker = 0.75 + Math.sin(performance.now() * 0.05) * 0.25;
+      ctx.save();
+      ctx.globalAlpha = flicker;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(flame, -sprite.width / 2 - flame.width + 6, -Math.floor(flame.height / 2));
+      ctx.restore();
     }
     ctx.shadowColor = "#38bdf8";
     ctx.shadowBlur = 10;
